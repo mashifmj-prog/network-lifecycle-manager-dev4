@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetLife Pro - AI-Powered EOSL Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-500: #3b82f6;
+            --primary-600: #2563eb;
+            --success-500: #10b981;
+            --success-600: #059669;
+            --warning-500: #f59e0b;
+            --warning-600: #d97706;
+            --danger-500: #ef4444;
+            --danger-600: #dc2626;
+            --ai-purple: #8b5cf6;
+            --ai-purple-dark: #7c3aed;
+            --eosl-critical: #dc2626;
+            --eosl-high: #f59e0b;
+            --eosl-medium: #3b82f6;
+            --eosl-low: #10b981;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        .dark {
+            --bg-primary: var(--gray-900);
+            --bg-secondary: var(--gray-800);
+            --bg-card: var(--gray-800);
+            --text-primary: white;
+            --text-secondary: var(--gray-300);
+            --border-color: var(--gray-700);
+        }
+
+        .light {
+            --bg-primary: white;
+            --bg-secondary: var(--gray-100);
+            --bg-card: white;
+            --text-primary: var(--gray-900);
+            --text-secondary: var(--gray-700);
+            --border-color: var(--gray-200);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-secondary);
+            padding: 1.5rem 1rem;
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 0 0.5rem;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--ai-purple);
+            margin-right: 0.75rem;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .logo .subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: var(--ai-purple);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-links i {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+            margin-left: 280px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--ai-purple);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-btn {
+            background-color: var(--ai-purple);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-btn:hover {
+            background-color: var(--ai-purple-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .user-profile:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--ai-purple), var(--primary-500));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Division Filter */
+        .division-filter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-right: 15px;
+        }
+
+        .division-filter select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Page Content Styles */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, var(--ai-purple), var(--primary-500));
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .hero-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .hero-feature {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-feature i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .hero-feature h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .hero-feature p {
+            opacity: 0.8;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--ai-purple), var(--primary-500));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .positive {
+            color: var(--success-500);
+        }
+
+        .negative {
+            color: var(--danger-500);
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background-color: var(--bg-card);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--ai-purple);
+        }
+
+        .chart-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chart-action-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            transition: all 0.3s;
+        }
+
+        .chart-action-btn:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* EOSL Specific Styles */
+        .eosl-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .eosl-critical {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .eosl-high {
+            background: #fef3c7;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+        .eosl-medium {
+            background: #dbeafe;
+            color: #2563eb;
+            border: 1px solid #93c5fd;
+        }
+
+        .eosl-low {
+            background: #d1fae5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+
+        .risk-matrix {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .risk-cell {
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-weight: 600;
+            color: white;
+            text-align: center;
+            padding: 5px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .risk-cell:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        .risk-low {
+            background: var(--eosl-low);
+        }
+
+        .risk-medium {
+            background: var(--eosl-medium);
+        }
+
+        .risk-high {
+            background: var(--eosl-high);
+        }
+
+        .risk-critical {
+            background: var(--eosl-critical);
+        }
+
+        .eosl-timeline-item {
+            display: flex;
+            margin-bottom: 12px;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .eosl-timeline-item:hover {
+            background: var(--bg-primary);
+            transform: translateX(5px);
+        }
+
+        .eosl-timeline-date {
+            width: 100px;
+            font-weight: 600;
+            color: var(--primary-500);
+        }
+
+        .eosl-timeline-bar {
+            flex: 1;
+            height: 6px;
+            background: var(--gray-300);
+            border-radius: 3px;
+            margin: 0 15px;
+            position: relative;
+        }
+
+        .eosl-timeline-progress {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .eosl-timeline-label {
+            width: 150px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .device-list {
+            margin-top: 15px;
+        }
+
+        .device-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .device-item:hover {
+            background: var(--bg-secondary);
+            transform: translateX(5px);
+        }
+
+        .device-name {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .device-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-critical {
+            background: #fee2e2;
+            color: var(--eosl-critical);
+        }
+
+        .status-warning {
+            background: #fef3c7;
+            color: var(--eosl-high);
+        }
+
+        .status-ok {
+            background: #d1fae5;
+            color: var(--eosl-low);
+        }
+
+        /* Network Elements Grid */
+        .network-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .network-card {
+            background-color: var(--bg-card);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .network-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .network-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .network-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--ai-purple);
+        }
+
+        .network-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .network-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .network-metric {
+            text-align: center;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* AI Features */
+        .ai-prediction {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 1px solid #a7f3d0;
+        }
+
+        .sustainability-metric {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f0fdf4;
+            border-radius: 8px;
+            margin: 8px 0;
+            transition: all 0.3s;
+        }
+
+        .sustainability-metric:hover {
+            background: #dcfce7;
+            transform: translateX(5px);
+        }
+
+        .supply-chain-alert {
+            background: #fffbeb;
+            border: 1px solid #fef3c7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            transition: all 0.3s;
+        }
+
+        .supply-chain-alert:hover {
+            background: #fef3c7;
+            transform: translateX(5px);
+        }
+
+        /* Business Case Styles */
+        .business-case-card {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-left: 4px solid #0ea5e9;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .roi-metric {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin: 10px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .roi-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #059669;
+        }
+
+        .financial-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .financial-input {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .financial-input label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .financial-input input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        /* Premium Feature Cards */
+        .premium-feature {
+            border-left: 4px solid var(--ai-purple);
+            background: linear-gradient(135deg, #faf5ff, #f3e8ff);
+        }
+
+        /* Help Button */
+        .help-button {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--ai-purple), var(--primary-500));
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .help-button:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 12px 35px rgba(139, 92, 246, 0.6);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: var(--bg-card);
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 800px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--ai-purple);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--ai-purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .submit-rating {
+            width: 100%;
+            background: linear-gradient(135deg, var(--ai-purple), var(--primary-500));
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-rating:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .submit-rating:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1200px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                width: 240px;
+            }
+            
+            .main-content {
+                margin-left: 240px;
+            }
+
+            .network-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+            
+            .nav-links {
+                display: flex;
+                overflow-x: auto;
+                gap: 0.5rem;
+                padding-bottom: 0.5rem;
+            }
+            
+            .nav-links li {
+                margin-bottom: 0;
+                flex-shrink: 0;
+            }
+            
+            .nav-links a {
+                white-space: nowrap;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .network-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .financial-input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-features {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-card {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="light">
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-network-wired"></i>
+                <div class="logo-text">
+                    <h1>NetLife Pro</h1>
+                    <div class="subtitle">AI-Powered EOSL Intelligence</div>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="#" data-page="eosl-timeline"><i class="fas fa-calendar-times"></i> EOSL Timeline</a></li>
+                <li><a href="#" data-page="network-elements"><i class="fas fa-server"></i> Network Elements</a></li>
+                <li><a href="#" data-page="ai-predictions"><i class="fas fa-brain"></i> AI Predictions</a></li>
+                <li><a href="#" data-page="vendor-intel"><i class="fas fa-handshake"></i> Vendor Intelligence</a></li>
+                <li><a href="#" data-page="sustainability"><i class="fas fa-leaf"></i> Sustainability</a></li>
+                <li><a href="#" data-page="supply-chain"><i class="fas fa-truck-loading"></i> Supply Chain</a></li>
+                <li><a href="#" data-page="business-case"><i class="fas fa-calculator"></i> Business Case</a></li>
+                <li><a href="#" data-page="reports"><i class="fas fa-file-alt"></i> Reports</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page-content active" id="dashboard-page">
+                <!-- Hero Section -->
+                <div class="hero-section">
+                    <h1 class="hero-title">AI-Powered EOSL Management Platform</h1>
+                    <p class="hero-subtitle">Transform End-of-Service-Life tracking into strategic business intelligence</p>
+                    <div class="hero-features">
+                        <div class="hero-feature">
+                            <i class="fas fa-robot"></i>
+                            <h3>Predictive Analytics</h3>
+                            <p>AI-driven forecasting and risk prediction</p>
+                        </div>
+                        <div class="hero-feature">
+                            <i class="fas fa-shield-alt"></i>
+                            <h3>Compliance Assurance</h3>
+                            <p>Automated regulatory compliance tracking</p>
+                        </div>
+                        <div class="hero-feature">
+                            <i class="fas fa-chart-line"></i>
+                            <h3>ROI Optimization</h3>
+                            <p>Maximize savings with intelligent refresh planning</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Header -->
+                <div class="header">
+                    <h2>Executive Dashboard</h2>
+                    <div class="header-actions">
+                        <div class="division-filter">
+                            <label>Division:</label>
+                            <select id="divisionFilter">
+                                <option value="all">All Divisions</option>
+                                <option value="networks">Networks Division</option>
+                                <option value="it">IT Division</option>
+                                <option value="security">Security Division</option>
+                            </select>
+                        </div>
+                        <button class="header-btn" id="refreshBtn">
+                            <i class="fas fa-sync-alt"></i> Refresh Data
+                        </button>
+                        <button class="theme-toggle" id="themeToggle">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <div class="user-profile">
+                            <div class="user-avatar">MM</div>
+                            <span>MJ Mashifane<br><small>Enterprise Architect</small></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Network Health</div>
+                            <div class="stat-icon" style="background-color: var(--success-500);">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">94%</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 2% from last week
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">EOSL Critical Risk</div>
+                            <div class="stat-icon" style="background-color: var(--danger-500);">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">14</div>
+                        <div class="stat-change negative">
+                            <i class="fas fa-arrow-up"></i> 3 new this month
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Budget Impact</div>
+                            <div class="stat-icon" style="background-color: var(--warning-500);">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">$3.2M</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-down"></i> 8% from last quarter
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">AI Prediction Accuracy</div>
+                            <div class="stat-icon" style="background-color: var(--ai-purple);">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">92%</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 3% improvement
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Network Elements Overview -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i class="fas fa-server"></i> Network Elements Overview
+                        </div>
+                        <div class="chart-actions">
+                            <button class="chart-action-btn" id="viewNetworkElements">
+                                <i class="fas fa-external-link-alt"></i> View All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="network-grid">
+                        <!-- Routers -->
+                        <div class="network-card">
+                            <div class="network-header">
+                                <div class="network-title">Routers</div>
+                                <div class="network-icon" style="background-color: var(--primary-500);">
+                                    <i class="fas fa-route"></i>
+                                </div>
+                            </div>
+                            <div class="network-metrics">
+                                <div class="network-metric">
+                                    <div class="metric-value">42</div>
+                                    <div class="metric-label">Total Devices</div>
+                                </div>
+                                <div class="network-metric">
+                                    <div class="metric-value" style="color: var(--danger-500);">8</div>
+                                    <div class="metric-label">EOSL Critical</div>
+                                </div>
+                            </div>
+                            <div class="device-list">
+                                <div class="device-item">
+                                    <div class="device-name">
+                                        <i class="fas fa-route"></i>
+                                        Cisco ASR 1000
+                                        <span class="eosl-badge eosl-critical">EOSL: 2024</span>
+                                    </div>
+                                    <div class="device-status status-critical">Critical</div>
+                                </div>
+                                <div class="device-item">
+                                    <div class="device-name">
+                                        <i class="fas fa-route"></i>
+                                        Juniper MX Series
+                                        <span class="eosl-badge eosl-medium">EOSL: 2026</span>
+                                    </div>
+                                    <div class="device-status status-ok">Healthy</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Switches -->
+                        <div class="network-card">
+                            <div class="network-header">
+                                <div class="network-title">Switches</div>
+                                <div class="network-icon" style="background-color: var(--success-500);">
+                                    <i class="fas fa-network-wired"></i>
+                                </div>
+                            </div>
+                            <div class="network-metrics">
+                                <div class="network-metric">
+                                    <div class="metric-value">156</div>
+                                    <div class="metric-label">Total Devices</div>
+                                </div>
+                                <div class="network-metric">
+                                    <div class="metric-value" style="color: var(--warning-500);">12</div>
+                                    <div class="metric-label">EOSL High Risk</div>
+                                </div>
+                            </div>
+                            <div class="device-list">
+                                <div class="device-item">
+                                    <div class="device-name">
+                                        <i class="fas fa-network-wired"></i>
+                                        Cisco Catalyst 9300
+                                        <span class="eosl-badge eosl-critical">EOSL: 2024</span>
+                                    </div>
+                                    <div class="device-status status-critical">Critical</div>
+                                </div>
+                                <div class="device-item">
+                                    <div class="device-name">
+                                        <i class="fas fa-network-wired"></i>
+                                        Aruba 2930F
+                                        <span class="eosl-badge eosl-high">EOSL: 2025</span>
+                                    </div>
+                                    <div class="device-status status-warning">Warning</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Firewalls -->
+                        <div class="network-card">
+                            <div class="network-header">
+                                <div class="network-title">Firewalls</div>
+                                <div class="network-icon" style="background-color: var(--danger-500);">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                            </div>
+                            <div class="network-metrics">
+                                <div class="network-metric">
+                                    <div class="metric-value">28</div>
+                                    <div class="metric-label">Total Devices</div>
+                                </div>
+                                <div class="network-metric">
+                                    <div class="metric-value" style="color: var(--danger-500);">6</div>
+                                    <div class="metric-label">EOSL Critical</div>
+                                </div>
+                            </div>
+                            <div class="device-list">
+                                <div class="device-item">
+                                    <div class="device-name">
+                                        <i class="fas fa-shield-alt"></i>
+                                        Palo Alto PA-3220
+                                        <span class="eosl-badge eosl-critical">EOSL: 2024</span>
+                                    </div>
+                                    <div class="device-status status-critical">Critical</div>
+                                </div>
+                                <div class="device-item">
+                                    <div class="device-name">
+                                        <i class="fas fa-shield-alt"></i>
+                                        Fortinet FortiGate
+                                        <span class="eosl-badge eosl-medium">EOSL: 2027</span>
+                                    </div>
+                                    <div class="device-status status-ok">Healthy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Business Case Builder Section -->
+                <div class="chart-card business-case-card">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i class="fas fa-calculator"></i> Business Case Builder
+                        </div>
+                        <div class="chart-actions">
+                            <button class="chart-action-btn" id="createBusinessCase">
+                                <i class="fas fa-plus"></i> Create New
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 1.5rem;">
+                        <!-- ROI Metrics -->
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="color: #0ea5e9; margin-bottom: 15px;">
+                                <i class="fas fa-chart-line"></i> ROI Analysis Summary
+                            </h4>
+                            <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px;">
+                                <div class="stat-card" style="background: white;">
+                                    <div class="stat-value" style="color: #059669;">317%</div>
+                                    <div class="stat-title">Estimated ROI</div>
+                                </div>
+                                <div class="stat-card" style="background: white;">
+                                    <div class="stat-value" style="color: #dc2626;">2.1 Years</div>
+                                    <div class="stat-title">Payback Period</div>
+                                </div>
+                                <div class="stat-card" style="background: white;">
+                                    <div class="stat-value" style="color: #059669;">$4.2M</div>
+                                    <div class="stat-title">5-Year Savings</div>
+                                </div>
+                                <div class="stat-card" style="background: white;">
+                                    <div class="stat-value" style="color: #2563eb;">42%</div>
+                                    <div class="stat-title">Cost Reduction</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial Inputs -->
+                        <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 15px;">
+                            <h5 style="color: #0ea5e9; margin-bottom: 15px;">Financial Modeling</h5>
+                            <div class="financial-input-group">
+                                <div class="financial-input">
+                                    <label for="investmentAmount">Investment Amount</label>
+                                    <input type="number" id="investmentAmount" value="1250000" step="10000">
+                                </div>
+                                <div class="financial-input">
+                                    <label for="annualSavings">Annual Operational Savings</label>
+                                    <input type="number" id="annualSavings" value="850000" step="10000">
+                                </div>
+                                <div class="financial-input">
+                                    <label for="riskMitigation">Risk Mitigation Value</label>
+                                    <input type="number" id="riskMitigation" value="320000" step="10000">
+                                </div>
+                                <div class="financial-input">
+                                    <label for="timeframe">Analysis Timeframe (Years)</label>
+                                    <input type="number" id="timeframe" value="5" min="1" max="10">
+                                </div>
+                            </div>
+                            <button class="submit-rating" id="calculateROI" style="margin-top: 15px;">
+                                <i class="fas fa-calculator"></i> Calculate ROI
+                            </button>
+                        </div>
+
+                        <!-- Business Case Recommendations -->
+                        <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                            <h5 style="color: #0ea5e9; margin-bottom: 10px;">
+                                <i class="fas fa-lightbulb"></i> Investment Recommendations
+                            </h5>
+                            <div style="display: grid; gap: 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; padding: 12px; background: #f0f9ff; border-radius: 6px;">
+                                    <div style="flex: 1;">
+                                        <strong style="color: #0369a1;">Prioritize Network Infrastructure Refresh</strong>
+                                        <div style="font-size: 0.875rem; color: #374151; margin-top: 4px;">
+                                            Highest ROI opportunity: 450% return over 3 years through reduced downtime and maintenance costs.
+                                        </div>
+                                    </div>
+                                    <span class="eosl-badge eosl-high" style="margin: 0; background: #dbeafe; color: #1d4ed8; border-color: #93c5fd;">Priority 1</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: start; padding: 12px; background: #f0fdf4; border-radius: 6px;">
+                                    <div style="flex: 1;">
+                                        <strong style="color: #065f46;">Phase Security Device Upgrades</strong>
+                                        <div style="font-size: 0.875rem; color: #374151; margin-top: 4px;">
+                                            280% ROI with compliance benefits and reduced security incident costs.
+                                        </div>
+                                    </div>
+                                    <span class="eosl-badge eosl-medium" style="margin: 0; background: #dcfce7; color: #166534; border-color: #bbf7d0;">Priority 2</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EOSL Risk Overview Section -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i class="fas fa-calendar-times"></i> EOSL Risk Overview
+                        </div>
+                        <div class="chart-actions">
+                            <button class="chart-action-btn" id="viewEOSLTimeline">
+                                <i class="fas fa-external-link-alt"></i> View Timeline
+                            </button>
+                        </div>
+                    </div>
+                    <div style="padding: 1.5rem;">
+                        <div class="risk-matrix">
+                            <div class="risk-cell risk-low">Low Impact<br>Low Probability</div>
+                            <div class="risk-cell risk-medium">Med Impact<br>Low Probability</div>
+                            <div class="risk-cell risk-high">High Impact<br>Low Probability</div>
+                            <div class="risk-cell risk-high">Low Impact<br>Med Probability</div>
+                            <div class="risk-cell risk-critical">Med Impact<br>Med Probability</div>
+                            <div class="risk-cell risk-critical">High Impact<br>Med Probability</div>
+                            <div class="risk-cell risk-high">Low Impact<br>High Probability</div>
+                            <div class="risk-cell risk-critical">Med Impact<br>High Probability</div>
+                            <div class="risk-cell risk-critical">High Impact<br>High Probability</div>
+                            <div class="risk-cell" style="background: #9ca3af; color: #333;">No Data</div>
+                        </div>
+                        
+                        <div class="device-list">
+                            <h4 style="margin: 20px 0 10px 0; color: var(--ai-purple);">High Priority EOSL Devices</h4>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-server"></i>
+                                    Cisco Catalyst 9300
+                                    <span class="eosl-badge eosl-critical">Critical</span>
+                                </div>
+                                <div class="device-status status-critical">EOSL: Dec 2024</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Juniper SRX Firewall
+                                    <span class="eosl-badge eosl-critical">Critical</span>
+                                </div>
+                                <div class="device-status status-critical">EOSL: Mar 2025</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-hdd"></i>
+                                    Dell PowerEdge R740
+                                    <span class="eosl-badge eosl-high">High Risk</span>
+                                </div>
+                                <div class="device-status status-warning">EOSL: Jun 2025</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI-Powered Predictive Analytics -->
+                <div class="chart-card premium-feature">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i class="fas fa-robot"></i> AI-Powered Predictive Analytics
+                        </div>
+                        <div class="chart-actions">
+                            <button class="chart-action-btn" id="aiSettings">
+                                <i class="fas fa-cog"></i> Configure
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 1.5rem;">
+                        <!-- 12-Month Forecast -->
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="color: #6d28d9; margin-bottom: 15px;">
+                                <i class="fas fa-chart-line"></i> 12-Month EOSL Forecast
+                            </h4>
+                            <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px;">
+                                <div class="stat-card" style="background: white;">
+                                    <div class="stat-value" style="color: #dc2626;">23</div>
+                                    <div class="stat-title">New Critical Devices</div>
+                                </div>
+                                <div class="stat-card" style="background: white;">
+                                    <div class="stat-value" style="color: #059669;">92%</div>
+                                    <div class="stat-title">Prediction Accuracy</div>
+                                </div>
+                                <div class="stat-card" style="background: white;">
+                                    <div class="stat-value" style="color: #2563eb;">Q3 2024</div>
+                                    <div class="stat-title">Optimal Refresh Window</div>
+                                </div>
+                                <div class="stat-card" style="background: white;">
+                                    <div class="stat-value" style="color: #059669;">$2.1M</div>
+                                    <div class="stat-title">Potential Savings</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Prediction Chart -->
+                            <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 15px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <h5 style="color: #374151; margin: 0;">EOSL Device Forecast</h5>
+                                    <div style="display: flex; gap: 10px; font-size: 0.875rem;">
+                                        <span style="display: flex; align-items: center; gap: 5px;">
+                                            <div style="width: 12px; height: 12px; background: #8b5cf6; border-radius: 2px;"></div>
+                                            Predicted
+                                        </span>
+                                        <span style="display: flex; align-items: center; gap: 5px;">
+                                            <div style="width: 12px; height: 12px; background: #10b981; border-radius: 2px;"></div>
+                                            Actual
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="aiForecastChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Recommendations -->
+                        <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 15px;">
+                            <h5 style="color: #6d28d9; margin-bottom: 10px;">
+                                <i class="fas fa-lightbulb"></i> AI Recommendations
+                            </h5>
+                            <div style="display: grid; gap: 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; padding: 12px; background: #f0fdf4; border-radius: 6px;">
+                                    <div style="flex: 1;">
+                                        <strong style="color: #065f46;">Accelerate Cisco Catalyst Refresh</strong>
+                                        <div style="font-size: 0.875rem; color: #374151; margin-top: 4px;">
+                                            Refresh in Q3 2024 instead of Q4 to avoid 45% price increase. Based on vendor pricing trends and market analysis.
+                                        </div>
+                                    </div>
+                                    <span class="eosl-badge eosl-high" style="margin: 0; background: #dcfce7; color: #166534; border-color: #bbf7d0;">$156K Savings</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: start; padding: 12px; background: #fef3c7; border-radius: 6px;">
+                                    <div style="flex: 1;">
+                                        <strong style="color: #92400e;">Batch Firewall Replacements</strong>
+                                        <div style="font-size: 0.875rem; color: #374151; margin-top: 4px;">
+                                            Combine Juniper & Palo Alto refreshes for 18% volume discount. Optimal timing: Q4 2024.
+                                        </div>
+                                    </div>
+                                    <span class="eosl-badge eosl-medium" style="margin: 0; background: #fef9c3; color: #854d0e; border-color: #fde68a;">$89K Savings</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vendor Intelligence & Sustainability -->
+                <div class="charts-section">
+                    <!-- Vendor Intelligence -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">
+                                <i class="fas fa-handshake"></i> Vendor Intelligence
+                            </div>
+                        </div>
+                        <div style="padding: 1.5rem;">
+                            <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 15px;">
+                                <div class="stat-card" style="background: var(--bg-secondary);">
+                                    <div class="stat-header">
+                                        <div class="stat-title">Optimal Negotiation Timing</div>
+                                        <div class="stat-icon" style="background-color: var(--success-500);">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                    </div>
+                                    <div class="stat-value">Q4 2024</div>
+                                    <div class="stat-change">
+                                        Based on historical pricing
+                                    </div>
+                                </div>
+                                <div class="stat-card" style="background: var(--bg-secondary);">
+                                    <div class="stat-header">
+                                        <div class="stat-title">Potential Savings</div>
+                                        <div class="stat-icon" style="background-color: var(--primary-500);">
+                                            <i class="fas fa-percentage"></i>
+                                        </div>
+                                    </div>
+                                    <div class="stat-value">15%</div>
+                                    <div class="stat-change">
+                                        vs current pricing
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: var(--bg-secondary); padding: 15px; border-radius: 8px;">
+                                <h5 style="color: var(--ai-purple); margin-bottom: 10px;">Alternative Vendor Recommendations</h5>
+                                <div class="device-list">
+                                    <div class="device-item">
+                                        <div class="device-name">
+                                            <i class="fas fa-network-wired"></i>
+                                            Juniper EX Series
+                                        </div>
+                                        <div class="device-status status-ok">18% Cost Savings</div>
+                                    </div>
+                                    <div class="device-item">
+                                        <div class="device-name">
+                                            <i class="fas fa-network-wired"></i>
+                                            Aruba CX 6300
+                                        </div>
+                                        <div class="device-status status-ok">22% Cost Savings</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sustainability Metrics -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">
+                                <i class="fas fa-leaf"></i> Sustainability Impact
+                            </div>
+                        </div>
+                        <div style="padding: 1.5rem;">
+                            <div class="sustainability-metric">
+                                <i class="fas fa-recycle" style="color: #10b981;"></i>
+                                <div>
+                                    <strong>28% Reduction in E-Waste</strong>
+                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                        Through optimized refresh cycles
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sustainability-metric">
+                                <i class="fas fa-bolt" style="color: #f59e0b;"></i>
+                                <div>
+                                    <strong>15% Energy Savings</strong>
+                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                        Modern equipment efficiency
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sustainability-metric">
+                                <i class="fas fa-chart-line" style="color: #3b82f6;"></i>
+                                <div>
+                                    <strong>+12 ESG Points</strong>
+                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                        Compliance score improvement
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 15px; padding: 15px; background: var(--bg-secondary); border-radius: 8px;">
+                                <h5 style="color: var(--ai-purple); margin-bottom: 10px;">Carbon Footprint Reduction</h5>
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: #10b981;">4.5T</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-secondary);">CO₂ Saved</div>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <div style="height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden;">
+                                            <div style="height: 100%; width: 65%; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 4px;"></div>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Current</span>
+                                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Target: 7T</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Supply Chain Intelligence -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i class="fas fa-truck-loading"></i> Supply Chain Intelligence
+                        </div>
+                    </div>
+                    <div style="padding: 1.5rem;">
+                        <div class="supply-chain-alert">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>⚠️ Component Shortage Alert</strong>
+                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                        Cisco Catalyst 9000 series - 45 day lead time increase
+                                    </div>
+                                </div>
+                                <span class="eosl-badge eosl-high">High Impact</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <h4 style="color: var(--ai-purple); margin-bottom: 10px;">Alternative Sourcing Recommendations</h4>
+                            <div class="device-list">
+                                <div class="device-item">
+                                    <div class="device-name">
+                                        <i class="fas fa-network-wired"></i>
+                                        Juniper EX Series
+                                    </div>
+                                    <div class="device-status status-ok">14 day lead time</div>
+                                </div>
+                                <div class="device-item">
+                                    <div class="device-name">
+                                        <i class="fas fa-network-wired"></i>
+                                        Aruba CX 6300
+                                    </div>
+                                    <div class="device-status status-ok">21 day lead time</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Network Elements Page -->
+            <div class="page-content" id="network-elements-page">
+                <div class="header">
+                    <h2>Network Elements Management</h2>
+                    <div class="header-actions">
+                        <button class="header-btn" id="addDevice">
+                            <i class="fas fa-plus"></i> Add Device
+                        </button>
+                        <button class="header-btn" id="exportDevices">
+                            <i class="fas fa-file-export"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <div class="network-grid">
+                    <!-- Core Network Devices -->
+                    <div class="network-card">
+                        <div class="network-header">
+                            <div class="network-title">Core Routers</div>
+                            <div class="network-icon" style="background-color: var(--primary-500);">
+                                <i class="fas fa-route"></i>
+                            </div>
+                        </div>
+                        <div class="network-metrics">
+                            <div class="network-metric">
+                                <div class="metric-value">18</div>
+                                <div class="metric-label">Total</div>
+                            </div>
+                            <div class="network-metric">
+                                <div class="metric-value" style="color: var(--danger-500);">5</div>
+                                <div class="metric-label">EOSL Critical</div>
+                            </div>
+                        </div>
+                        <div class="device-list">
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-route"></i>
+                                    Cisco ASR 1001-X
+                                    <span class="eosl-badge eosl-critical">EOSL: Dec 2024</span>
+                                </div>
+                                <div class="device-status status-critical">Critical</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-route"></i>
+                                    Juniper MX204
+                                    <span class="eosl-badge eosl-medium">EOSL: Jun 2026</span>
+                                </div>
+                                <div class="device-status status-ok">Healthy</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-route"></i>
+                                    Cisco ASR 9000
+                                    <span class="eosl-badge eosl-high">EOSL: Mar 2025</span>
+                                </div>
+                                <div class="device-status status-warning">Warning</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Distribution Switches -->
+                    <div class="network-card">
+                        <div class="network-header">
+                            <div class="network-title">Distribution Switches</div>
+                            <div class="network-icon" style="background-color: var(--success-500);">
+                                <i class="fas fa-network-wired"></i>
+                            </div>
+                        </div>
+                        <div class="network-metrics">
+                            <div class="network-metric">
+                                <div class="metric-value">42</div>
+                                <div class="metric-label">Total</div>
+                            </div>
+                            <div class="network-metric">
+                                <div class="metric-value" style="color: var(--warning-500);">8</div>
+                                <div class="metric-label">EOSL High Risk</div>
+                            </div>
+                        </div>
+                        <div class="device-list">
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-network-wired"></i>
+                                    Cisco Catalyst 9500
+                                    <span class="eosl-badge eosl-critical">EOSL: Jan 2025</span>
+                                </div>
+                                <div class="device-status status-critical">Critical</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-network-wired"></i>
+                                    Aruba 8400
+                                    <span class="eosl-badge eosl-low">EOSL: Dec 2027</span>
+                                </div>
+                                <div class="device-status status-ok">Healthy</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-network-wired"></i>
+                                    Juniper EX4600
+                                    <span class="eosl-badge eosl-medium">EOSL: Aug 2026</span>
+                                </div>
+                                <div class="device-status status-ok">Healthy</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Access Switches -->
+                    <div class="network-card">
+                        <div class="network-header">
+                            <div class="network-title">Access Switches</div>
+                            <div class="network-icon" style="background-color: var(--warning-500);">
+                                <i class="fas fa-sitemap"></i>
+                            </div>
+                        </div>
+                        <div class="network-metrics">
+                            <div class="network-metric">
+                                <div class="metric-value">248</div>
+                                <div class="metric-label">Total</div>
+                            </div>
+                            <div class="network-metric">
+                                <div class="metric-value" style="color: var(--danger-500);">32</div>
+                                <div class="metric-label">EOSL Critical</div>
+                            </div>
+                        </div>
+                        <div class="device-list">
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-sitemap"></i>
+                                    Cisco Catalyst 2960X
+                                    <span class="eosl-badge eosl-critical">EOSL: Nov 2024</span>
+                                </div>
+                                <div class="device-status status-critical">Critical</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-sitemap"></i>
+                                    Aruba 2930F
+                                    <span class="eosl-badge eosl-high">EOSL: Feb 2025</span>
+                                </div>
+                                <div class="device-status status-warning">Warning</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-sitemap"></i>
+                                    Juniper EX2300
+                                    <span class="eosl-badge eosl-medium">EOSL: Jul 2026</span>
+                                </div>
+                                <div class="device-status status-ok">Healthy</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Firewalls -->
+                    <div class="network-card">
+                        <div class="network-header">
+                            <div class="network-title">Firewalls</div>
+                            <div class="network-icon" style="background-color: var(--danger-500);">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                        </div>
+                        <div class="network-metrics">
+                            <div class="network-metric">
+                                <div class="metric-value">24</div>
+                                <div class="metric-label">Total</div>
+                            </div>
+                            <div class="network-metric">
+                                <div class="metric-value" style="color: var(--danger-500);">6</div>
+                                <div class="metric-label">EOSL Critical</div>
+                            </div>
+                        </div>
+                        <div class="device-list">
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Palo Alto PA-3260
+                                    <span class="eosl-badge eosl-critical">EOSL: Dec 2024</span>
+                                </div>
+                                <div class="device-status status-critical">Critical</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Fortinet FortiGate 600E
+                                    <span class="eosl-badge eosl-medium">EOSL: Sep 2026</span>
+                                </div>
+                                <div class="device-status status-ok">Healthy</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Cisco Firepower 4110
+                                    <span class="eosl-badge eosl-high">EOSL: Mar 2025</span>
+                                </div>
+                                <div class="device-status status-warning">Warning</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Wireless Controllers -->
+                    <div class="network-card">
+                        <div class="network-header">
+                            <div class="network-title">Wireless Controllers</div>
+                            <div class="network-icon" style="background-color: var(--ai-purple);">
+                                <i class="fas fa-wifi"></i>
+                            </div>
+                        </div>
+                        <div class="network-metrics">
+                            <div class="network-metric">
+                                <div class="metric-value">12</div>
+                                <div class="metric-label">Total</div>
+                            </div>
+                            <div class="network-metric">
+                                <div class="metric-value" style="color: var(--warning-500);">3</div>
+                                <div class="metric-label">EOSL High Risk</div>
+                            </div>
+                        </div>
+                        <div class="device-list">
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-wifi"></i>
+                                    Cisco 8540 WLC
+                                    <span class="eosl-badge eosl-critical">EOSL: Jan 2025</span>
+                                </div>
+                                <div class="device-status status-critical">Critical</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-wifi"></i>
+                                    Aruba 7240XM
+                                    <span class="eosl-badge eosl-low">EOSL: Dec 2028</span>
+                                </div>
+                                <div class="device-status status-ok">Healthy</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Load Balancers -->
+                    <div class="network-card">
+                        <div class="network-header">
+                            <div class="network-title">Load Balancers</div>
+                            <div class="network-icon" style="background-color: var(--success-500);">
+                                <i class="fas fa-balance-scale"></i>
+                            </div>
+                        </div>
+                        <div class="network-metrics">
+                            <div class="network-metric">
+                                <div class="metric-value">8</div>
+                                <div class="metric-label">Total</div>
+                            </div>
+                            <div class="network-metric">
+                                <div class="metric-value" style="color: var(--danger-500);">2</div>
+                                <div class="metric-label">EOSL Critical</div>
+                            </div>
+                        </div>
+                        <div class="device-list">
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-balance-scale"></i>
+                                    F5 BIG-IP 3600
+                                    <span class="eosl-badge eosl-critical">EOSL: Oct 2024</span>
+                                </div>
+                                <div class="device-status status-critical">Critical</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-name">
+                                    <i class="fas fa-balance-scale"></i>
+                                    Citrix ADC MPX
+                                    <span class="eosl-badge eosl-medium">EOSL: May 2026</span>
+                                </div>
+                                <div class="device-status status-ok">Healthy</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional page content for other sections would go here -->
+            <!-- EOSL Timeline, AI Predictions, Vendor Intelligence, Sustainability, Supply Chain, Business Case, Reports -->
+
+        </main>
+    </div>
+
+    <!-- Help Button -->
+    <button class="help-button" id="helpButton">
+        <i class="fas fa-question"></i>
+    </button>
+
+    <script>
+        // =============================================
+        // Network Elements Data
+        // =============================================
+
+        const networkElementsData = {
+            devices: [
+                {
+                    id: 1,
+                    name: "Cisco Catalyst 9300",
+                    type: "switch",
+                    category: "distribution",
+                    division: "networks",
+                    eosl_date: "2024-12-31",
+                    risk_score: 95,
+                    business_criticality: "high",
+                    replacement_cost: 15000,
+                    migration_status: "not_started",
+                    vendor: "Cisco",
+                    status: "critical"
+                },
+                {
+                    id: 2,
+                    name: "Juniper SRX Firewall",
+                    type: "firewall", 
+                    category: "security",
+                    division: "security",
+                    eosl_date: "2025-03-15",
+                    risk_score: 92,
+                    business_criticality: "high",
+                    replacement_cost: 25000,
+                    migration_status: "planning",
+                    vendor: "Juniper",
+                    status: "critical"
+                },
+                {
+                    id: 3,
+                    name: "Dell PowerEdge R740",
+                    type: "server",
+                    category: "compute",
+                    division: "it",
+                    eosl_date: "2025-06-30", 
+                    risk_score: 78,
+                    business_criticality: "medium",
+                    replacement_cost: 18000,
+                    migration_status: "not_started",
+                    vendor: "Dell",
+                    status: "warning"
+                },
+                {
+                    id: 4,
+                    name: "Palo Alto PA-3220",
+                    type: "firewall",
+                    category: "security",
+                    division: "security", 
+                    eosl_date: "2024-11-30",
+                    risk_score: 88,
+                    business_criticality: "high",
+                    replacement_cost: 32000,
+                    migration_status: "in_progress",
+                    vendor: "Palo Alto",
+                    status: "critical"
+                },
+                {
+                    id: 5,
+                    name: "Aruba 2930F",
+                    type: "switch",
+                    category: "access",
+                    division: "networks",
+                    eosl_date: "2025-08-20",
+                    risk_score: 65,
+                    business_criticality: "medium", 
+                    replacement_cost: 8000,
+                    migration_status: "not_started",
+                    vendor: "Aruba",
+                    status: "warning"
+                }
+            ],
+            categories: {
+                routers: { count: 18, critical: 5, color: "#3b82f6" },
+                switches: { count: 248, critical: 32, color: "#10b981" },
+                firewalls: { count: 24, critical: 6, color: "#ef4444" },
+                wireless: { count: 12, critical: 3, color: "#8b5cf6" },
+                loadbalancers: { count: 8, critical: 2, color: "#f59e0b" }
+            }
+        };
+
+        // =============================================
+        // Business Case Builder Implementation
+        // =============================================
+
+        // Business Case Data Model
+        const businessCaseData = {
+            currentCase: {
+                name: "Network Infrastructure Refresh",
+                investment: 1250000,
+                annualSavings: 850000,
+                timeframe: 5,
+                risks: [
+                    {
+                        category: "Technical",
+                        description: "Integration challenges with legacy systems",
+                        impact: "Medium",
+                        mitigation: "Phased implementation approach"
+                    },
+                    {
+                        category: "Financial", 
+                        description: "Budget overruns during transition",
+                        impact: "High",
+                        mitigation: "Contingency budget allocation"
+                    }
+                ],
+                timeline: [
+                    { phase: "Planning", quarter: "Q1 2024", progress: 25 },
+                    { phase: "Procurement", quarter: "Q2 2024", progress: 50 },
+                    { phase: "Implementation", quarter: "Q3-Q4 2024", progress: 75 }
+                ]
+            },
+            calculations: {
+                getROI: function(investment, annualSavings, years) {
+                    const totalSavings = annualSavings * years;
+                    return ((totalSavings - investment) / investment) * 100;
+                },
+                getPaybackPeriod: function(investment, annualSavings) {
+                    return investment / annualSavings;
+                },
+                getNetSavings: function(investment, annualSavings, years) {
+                    return (annualSavings * years) - investment;
+                }
+            }
+        };
+
+        // Initialize Business Case Features
+        function initializeBusinessCase() {
+            // ROI Calculation
+            document.getElementById('calculateROI').addEventListener('click', calculateROI);
+
+            // Initialize with default calculation
+            calculateROI();
+        }
+
+        // ROI Calculation Function
+        function calculateROI() {
+            const investment = parseFloat(document.getElementById('investmentAmount').value) || 1250000;
+            const annualSavings = parseFloat(document.getElementById('annualSavings').value) || 850000;
+            const years = parseFloat(document.getElementById('timeframe').value) || 5;
+
+            const roi = businessCaseData.calculations.getROI(investment, annualSavings, years);
+            const payback = businessCaseData.calculations.getPaybackPeriod(investment, annualSavings);
+            const netSavings = businessCaseData.calculations.getNetSavings(investment, annualSavings, years);
+
+            // Update dashboard metrics
+            document.querySelector('.business-case-card .stat-card:nth-child(1) .stat-value').textContent = `${roi.toFixed(0)}%`;
+            document.querySelector('.business-case-card .stat-card:nth-child(2) .stat-value').textContent = `${payback.toFixed(1)} Years`;
+            document.querySelector('.business-case-card .stat-card:nth-child(3) .stat-value').textContent = `$${(netSavings / 1000000).toFixed(1)}M`;
+        }
+
+        // =============================================
+        // Core Application Functionality
+        // =============================================
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('light')) {
+                body.classList.remove('light');
+                body.classList.add('dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                body.classList.remove('dark');
+                body.classList.add('light');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        });
+
+        // Page Navigation
+        const navLinks = document.querySelectorAll('.nav-links a[data-page]');
+        const pageContents = document.querySelectorAll('.page-content');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetPage = this.getAttribute('data-page');
+                
+                // Update active states
+                navLinks.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show target page
+                pageContents.forEach(page => page.classList.remove('active'));
+                document.getElementById(`${targetPage}-page`).classList.add('active');
+                
+                // Update header title
+                const pageTitle = this.textContent.trim();
+                document.querySelector('.header h2').textContent = pageTitle;
+            });
+        });
+
+        // Division Filter
+        document.getElementById('divisionFilter').addEventListener('change', function() {
+            const selectedDivision = this.value;
+            console.log(`Filtering by division: ${selectedDivision}`);
+            // In real implementation, this would filter all data visualizations
+        });
+
+        // Refresh Button
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Data';
+                alert('Data refreshed successfully!');
+            }, 1500);
+        });
+
+        // Navigation Buttons
+        document.getElementById('viewNetworkElements').addEventListener('click', function() {
+            document.querySelector('.nav-links a[data-page="network-elements"]').click();
+        });
+
+        document.getElementById('viewEOSLTimeline').addEventListener('click', function() {
+            document.querySelector('.nav-links a[data-page="eosl-timeline"]').click();
+        });
+
+        // AI Forecast Chart
+        function initializeAIForecastChart() {
+            const ctx = document.getElementById('aiForecastChart').getContext('2d');
+            const aiForecastChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [
+                        {
+                            label: 'Predicted EOSL Devices',
+                            data: [15, 18, 22, 25, 28, 32, 35, 38, 35, 32, 28, 25],
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#8b5cf6',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5
+                        },
+                        {
+                            label: 'Actual EOSL Devices',
+                            data: [14, 17, 21, null, null, null, null, null, null, null, null, null],
+                            borderColor: '#10b981',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            pointBackgroundColor: '#10b981',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Devices'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // AI Configuration
+        document.getElementById('aiSettings').addEventListener('click', function() {
+            alert('AI Configuration: Model training, confidence thresholds, and prediction parameters can be adjusted here.');
+        });
+
+        // Help Button
+        document.getElementById('helpButton').addEventListener('click', function() {
+            alert('NetLife Pro Assistant: How can I help you with EOSL management today?');
+        });
+
+        // Initialize all features when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAIForecastChart();
+            initializeBusinessCase();
+            
+            // Log network elements data for verification
+            console.log('Network Elements Loaded:', networkElementsData);
+            console.log('Total Devices:', networkElementsData.devices.length);
+            console.log('Critical EOSL Devices:', networkElementsData.devices.filter(d => d.status === 'critical').length);
+        });
+    </script>
+</body>
+</html>
